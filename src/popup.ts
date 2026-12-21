@@ -7,6 +7,7 @@ if (!root) throw new Error("Popup root element was not found.");
 
 let profile = createEmptyProfile();
 let configured = false;
+let unlockedPassphrase = "";
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -82,9 +83,11 @@ function renderPasswordScreen(status: HTMLElement): void {
         const unlocked = await profileVault.unlock(password.value);
         if (!unlocked) throw new Error("Cofre não encontrado.");
         profile = unlocked;
+        unlockedPassphrase = password.value;
       } else {
         if (password.value !== confirm.value) throw new Error("As senhas não conferem.");
         await profileVault.save(profile, password.value);
+        unlockedPassphrase = password.value;
         configured = true;
       }
       renderProfileScreen();
@@ -130,6 +133,7 @@ function renderProfileScreen(): void {
   lock.textContent = "Bloquear cofre";
   lock.addEventListener("click", () => {
     profile = createEmptyProfile();
+    unlockedPassphrase = "";
     renderPasswordScreen(status);
   });
   form.addEventListener("submit", async (event) => {
@@ -137,9 +141,8 @@ function renderProfileScreen(): void {
     save.disabled = true;
     showMessage(status, "Salvando com criptografia...");
     try {
-      const password = await requestPassword();
-      if (!password) throw new Error("Para salvar, desbloqueie novamente o cofre.");
-      await profileVault.save(profile, password);
+      if (!unlockedPassphrase) throw new Error("Cofre bloqueado. Desbloqueie novamente para salvar.");
+      await profileVault.save(profile, unlockedPassphrase);
       showMessage(status, "Perfil salvo e criptografado.", "success");
     } catch (error) {
       showMessage(status, error instanceof Error ? error.message : "Falha ao salvar o perfil.", "error");
