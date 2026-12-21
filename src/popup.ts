@@ -46,8 +46,8 @@ function showMessage(target: HTMLElement, message: string, kind: "error" | "succ
   target.dataset.kind = kind;
 }
 
-function renderPasswordScreen(status: HTMLElement): void {
-  const { panel } = renderShell();
+function renderPasswordScreen(): void {
+  const { panel, status } = renderShell();
   const heading = element("h2");
   heading.textContent = configured ? "Desbloquear seu perfil" : "Criar seu cofre";
   const copy = element("p", "help");
@@ -165,7 +165,7 @@ function renderProfileScreen(): void {
   lock.addEventListener("click", () => {
     profile = createEmptyProfile();
     unlockedPassphrase = "";
-    renderPasswordScreen(status);
+    renderPasswordScreen();
   });
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -186,10 +186,9 @@ function renderProfileScreen(): void {
 
 
 async function start(): Promise<void> {
-  const { status } = renderShell();
   try {
     configured = await profileVault.isConfigured();
-    renderPasswordScreen(status);
+    renderPasswordScreen();
   } catch {
     showMessage(status, "Não foi possível acessar o armazenamento local.", "error");
   }
