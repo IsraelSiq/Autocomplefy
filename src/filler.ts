@@ -26,16 +26,20 @@ function selectOption(select: HTMLSelectElement, value: string): string | null {
 
 function assignValue(element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, value: string): boolean {
   if (!isEmpty(element) || !value.trim()) return false;
+  let nextValue = value;
+  let prototype: object;
   if (element instanceof HTMLSelectElement) {
     const optionValue = selectOption(element, value);
     if (optionValue === null || optionValue === "") return false;
-    element.value = optionValue;
+    nextValue = optionValue;
+    prototype = HTMLSelectElement.prototype;
   } else {
-    const prototype = element instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
-    const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
-    if (setter) setter.call(element, value);
-    else element.value = value;
+    prototype = element instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
   }
+
+  const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
+  if (setter) setter.call(element, nextValue);
+  else element.value = nextValue;
   element.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
   element.dispatchEvent(new Event("change", { bubbles: true }));
   return true;
