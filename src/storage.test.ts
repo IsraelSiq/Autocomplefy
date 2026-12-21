@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { createEmptyProfile } from "./profile";
 import { ProfileVault, type KeyValueStorage } from "./storage";
