@@ -20,9 +20,21 @@ describe("conservative field matching", () => {
   it("does not match third-party or ambiguous fields", () => {
     document.body.innerHTML = `
       <label>Nome do responsável <input name="guardian_name"></label>
-      <label>Nome <input name="name"></label>
+      <label>Nome <input name="name"></label>\n      <label>Nome do contato <input name="contact_name"></label>
     `;
     const profile = { ...createEmptyProfile(), fullName: "Pessoa Teste" };
+    expect(detectProfileFields(profile)).toHaveLength(0);
+  });
+
+
+  it("ignores hidden, disabled, and non-text controls", () => {
+    document.body.innerHTML = `
+      <label>Nome completo <input name="visible_name" style="display:none"></label>
+      <fieldset disabled><label>Nome completo <input name="disabled_name"></label></fieldset>
+      <label>CPF <input type="number" name="cpf"></label>
+      <label>Nome completo <input type="text" name="readonly_name" readonly></label>
+    `;
+    const profile = { ...createEmptyProfile(), fullName: "Pessoa Teste", cpf: "12345678900" };
     expect(detectProfileFields(profile)).toHaveLength(0);
   });
 
