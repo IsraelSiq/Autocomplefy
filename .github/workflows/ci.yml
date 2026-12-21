@@ -26,3 +26,10 @@ jobs:
         run: npm test
       - name: Build extension
         run: npm run build
+      - name: Upload unpacked browser extension
+        uses: actions/upload-artifact@v4
+        with:
+          name: autocomplefy-extension
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
