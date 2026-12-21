@@ -33,7 +33,8 @@ const AUTOCOMPLETE: Partial<Record<ProfileField, string[]>> = {
 const THIRD_PARTY = [
   "responsavel", "responsável", "parent", "guardian", "emergency", "contato de emergencia",
   "nome da mae", "nome da mãe", "nome do pai", "spouse", "conjuge", "cônjuge",
-  "dependente", "beneficiario", "beneficiário", "representante", "procurador",\n  "contact person", "contact name", "nome do contato", "contato de referencia", "contato de referência", "secondary contact"
+  "dependente", "beneficiario", "beneficiário", "representante", "procurador",
+  "contact person", "contact name", "nome do contato", "contato de referencia", "contato de referência", "secondary contact"
 ];
 
 function normalize(value: string): string {
