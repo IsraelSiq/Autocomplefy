@@ -53,6 +53,21 @@ describe("conservative field matching", () => {
     expect(summary.skipped).toEqual(["email"]);
   });
 
+
+  it("dispatches bubbling input and change events after filling", () => {
+    document.body.innerHTML = '<label>E-mail <input type="email" name="email"></label>';
+    const input = document.querySelector("input") as HTMLInputElement;
+    let inputEvents = 0;
+    let changeEvents = 0;
+    input.addEventListener("input", () => { inputEvents += 1; });
+    input.addEventListener("change", () => { changeEvents += 1; });
+    const profile = { ...createEmptyProfile(), email: "pessoa@example.invalid" };
+    const matches = detectProfileFields(profile);
+    fillMatchedFields(matches, profile);
+    expect(inputEvents).toBe(1);
+    expect(changeEvents).toBe(1);
+  });
+
   it("supports native select options without inventing an option", () => {
     document.body.innerHTML = '<label>Estado <select name="state"><option value="">Selecione</option><option value="RJ">Rio de Janeiro</option></select></label>';
     const profile = { ...createEmptyProfile(), state: "RJ" };
