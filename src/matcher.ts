@@ -81,7 +81,7 @@ function scoreField(element: HTMLInputElement | HTMLTextAreaElement | HTMLSelect
     score += 0.72;
     evidence.push("exact-label");
   } else if (contained) {
-    score += contained.length <= 4 ? 0.35 : 0.58;
+    score += 0.72;
     evidence.push("label-or-attribute");
   }
 
