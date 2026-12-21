@@ -13,6 +13,11 @@ export interface EncryptedEnvelope {
   ciphertext: string;
 }
 
+function asBufferSource(bytes: Uint8Array): BufferSource {
+  // Web Crypto accepts ArrayBuffer-backed views. Copy to avoid SharedArrayBuffer typing ambiguity.
+  return Uint8Array.from(bytes).buffer;
+}
+
 function toBase64(bytes: Uint8Array): string {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
@@ -27,14 +32,14 @@ function fromBase64(value: string): Uint8Array {
 async function deriveKey(passphrase: string, salt: Uint8Array, iterations: number): Promise<CryptoKey> {
   const material = await crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(passphrase),
+    asBufferSource(new TextEncoder().encode(passphrase)),
     "PBKDF2",
     false,
     ["deriveKey"]
   );
 
   return crypto.subtle.deriveKey(
-    { name: "PBKDF2", hash: "SHA-256", salt, iterations },
+    { name: "PBKDF2", hash: "SHA-256", salt: asBufferSource(salt), iterations },
     material,
     { name: "AES-GCM", length: KEY_LENGTH },
     false,
@@ -51,9 +56,9 @@ export async function encryptProfile(plaintext: string, passphrase: string): Pro
   const iv = crypto.getRandomValues(new Uint8Array(IV_LENGTH));
   const key = await deriveKey(passphrase, salt, PBKDF2_ITERATIONS);
   const ciphertext = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv },
+    { name: "AES-GCM", iv: asBufferSource(iv) },
     key,
-    new TextEncoder().encode(plaintext)
+    asBufferSource(new TextEncoder().encode(plaintext))
   );
 
   return {
@@ -83,9 +88,9 @@ export async function decryptProfile(envelope: EncryptedEnvelope, passphrase: st
   const key = await deriveKey(passphrase, salt, envelope.iterations);
   try {
     const plaintext = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv },
+      { name: "AES-GCM", iv: asBufferSource(iv) },
       key,
-      fromBase64(envelope.ciphertext)
+      asBufferSource(fromBase64(envelope.ciphertext))
     );
     return new TextDecoder().decode(plaintext);
   } catch {
