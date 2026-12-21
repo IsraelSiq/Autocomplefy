@@ -2,7 +2,11 @@ import { PROFILE_FIELDS, PROFILE_FIELD_LABELS, createEmptyProfile } from "./prof
 import { profileVault } from "./storage";
 import "./styles.css";
 
-function getRoot(): HTMLElement {\n  const root = document.querySelector<HTMLElement>("#app");\n  if (!root) throw new Error("Popup root element was not found.");\n  return root;\n}
+function getRoot(): HTMLElement {
+  const root = document.querySelector<HTMLElement>("#app");
+  if (!root) throw new Error("Popup root element was not found.");
+  return root;
+}
 
 let profile = createEmptyProfile();
 let configured = false;
