@@ -7,11 +7,11 @@
     "default_popup": "index.html",
     "default_title": "Autocomplefy"
   },
-  "background": {
-    "service_worker": "background.js",
-    "type": "module"
-  },
-  "permissions": ["storage", "activeTab", "scripting"],
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
   "host_permissions": [],
   "content_scripts": [],
   "icons": {}
