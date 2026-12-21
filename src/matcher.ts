@@ -23,7 +23,7 @@ const TOKENS: Record<ProfileField, string[]> = {
   github: ["github", "perfil github", "github url"]
 };
 
-const AUTOCOMPLETE: Partial<Record<ProfileField, string[]>> = {
+const AUTOCOMPLETE: Partial<Record<ProfileField, string[]>> = {\n  fullName: ["name"],
   fullName: ["name"], phone: ["tel", "tel-national", "tel-local"],
   email: ["email"], address: ["street-address", "address-line1"],
   postalCode: ["postal-code"], city: ["address-level2"],
@@ -93,7 +93,7 @@ function scoreField(element: HTMLInputElement | HTMLTextAreaElement | HTMLSelect
     score += 0.25;
     evidence.push("input-type");
   }
-  if (field === "cpf" && /cpf/.test(normalized)) score += 0.2;
+  if (field === "cpf" && /\\bcpf\\b/.test(normalized)) { score = Math.max(score, 0.72); evidence.push("cpf-token"); }\n  if (field === "postalCode" && /\\bcep\\b/.test(normalized)) { score = Math.max(score, 0.72); evidence.push("cep-token"); }
   if (field === "fullName" && /\bname\b/.test(normalized) && !/user name|username/.test(normalized)) score += 0.12;
 
   return { score: Math.min(score, 1), evidence };
