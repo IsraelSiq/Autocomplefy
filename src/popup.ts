@@ -1,4 +1,4 @@
-import { PROFILE_FIELDS, PROFILE_FIELD_LABELS, createEmptyProfile } from "./profile";
+import { PROFILE_FIELDS, PROFILE_FIELD_LABELS, createEmptyProfile, hasProfileData } from "./profile";
 import { profileVault } from "./storage";
 import "./styles.css";
 
@@ -131,6 +131,34 @@ function renderProfileScreen(): void {
   const note = element("p", "privacy-note");
   note.textContent = "O Autocomplefy nunca envia formulários. Você sempre revisa e confirma os dados no próprio site.";
   form.append(grid, save, note);
+  const fill = element("button", "primary");
+  fill.type = "button";
+  fill.textContent = "Preencher página atual";
+  fill.disabled = !hasProfileData(profile);
+  fill.addEventListener("click", async () => {
+    fill.disabled = true;
+    showMessage(status, "Analisando os campos da página...");
+    try {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (!tab?.id || !tab.url || !/^https?:/.test(tab.url)) {
+        throw new Error("Abra uma página comum da web antes de usar o preenchimento.");
+      }
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
+      const result = await chrome.tabs.sendMessage(tab.id, { type: "AUTOCOMPLEFY_FILL", profile });
+      if (!result?.ok) throw new Error(result?.error ?? "Não foi possível preencher esta página.");
+      const filled = Array.isArray(result.filled) ? result.filled.length : 0;
+      const detected = Number(result.detected) || 0;
+      showMessage(status, filled
+        ? `${filled} campo(s) preenchido(s). Revise os dados antes de enviar o formulário.`
+        : detected
+          ? "Os campos identificados já tinham conteúdo ou não puderam ser preenchidos com segurança."
+          : "Nenhum campo confiável foi identificado. Nada foi alterado.", filled ? "success" : "info");
+    } catch (error) {
+      showMessage(status, error instanceof Error ? error.message : "Falha ao analisar esta página.", "error");
+    } finally {
+      fill.disabled = !hasProfileData(profile);
+    }
+  });
   const lock = element("button", "secondary");
   lock.type = "button";
   lock.textContent = "Bloquear cofre";
@@ -153,13 +181,9 @@ function renderProfileScreen(): void {
       save.disabled = false;
     }
   });
-  panel.append(heading, copy, form, lock);
+  panel.append(heading, copy, form, fill, lock);
 }
 
-async function requestPassword(): Promise<string | null> {
-  const password = window.prompt("Digite sua senha do cofre para confirmar o salvamento:");
-  return password && password.length >= 12 ? password : null;
-}
 
 async function start(): Promise<void> {
   const { status } = renderShell();
