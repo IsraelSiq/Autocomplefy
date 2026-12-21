@@ -55,11 +55,18 @@ function fieldText(element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectE
 }
 
 function isExcluded(element: HTMLElement, text: string): boolean {
-  if (element instanceof HTMLInputElement && ["hidden", "password", "checkbox", "radio", "file", "submit", "button", "reset"].includes(element.type)) return true;
-  if (element instanceof HTMLInputElement && element.type === "hidden") return true;
-  if (element.hasAttribute("disabled") || element.hasAttribute("readonly")) return true;
-  if (element.getAttribute("aria-hidden") === "true") return true;
-  if (element.closest("[hidden], [aria-hidden='true'], [inert]")) return true;
+  if (element instanceof HTMLInputElement && !["text", "email", "tel", "url"].includes(element.type)) return true;
+  if (element.matches(":disabled") || element.hasAttribute("readonly")) return true;
+  if (element.getAttribute("aria-hidden") === "true" || element.getAttribute("aria-disabled") === "true") return true;
+  if (element.closest("[hidden], [aria-hidden='true'], [aria-disabled='true'], [inert]")) return true;
+
+  let ancestor: HTMLElement | null = element;
+  while (ancestor) {
+    const style = window.getComputedStyle(ancestor);
+    if (style.display === "none" || style.visibility === "hidden") return true;
+    ancestor = ancestor.parentElement;
+  }
+
   const normalized = normalize(text);
   return THIRD_PARTY.some((term) => normalized.includes(normalize(term)));
 }
