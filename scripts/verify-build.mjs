@@ -19,7 +19,7 @@ for (const permission of ["storage", "activeTab", "scripting"]) {
 }
 
 const contentBundle = readFileSync(new URL("content.js", dist), "utf8");
-if (/^\\s*import\\s/m.test(contentBundle)) {
+if (/^\s*import\s/m.test(contentBundle)) {
   throw new Error("Content script must be a self-contained bundle.");
 }
 
