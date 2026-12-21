@@ -26,6 +26,8 @@ jobs:
         run: npm test
       - name: Build extension
         run: npm run build
+      - name: Verify extension package
+        run: npm run verify:build
       - name: Upload unpacked browser extension
         uses: actions/upload-artifact@v4
         with:
