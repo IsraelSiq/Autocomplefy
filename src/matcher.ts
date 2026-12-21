@@ -1,4 +1,6 @@
-import { PROFILE_FIELDS, type ProfileField, type UserProfile } from "./profile";
+import type { ProfileField, UserProfile } from "./profile";
+
+const PROFILE_FIELDS: ProfileField[] = ["fullName", "cpf", "phone", "email", "address", "postalCode", "city", "state", "company", "linkedin", "github"];
 
 export interface FieldMatch {
   element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
@@ -8,7 +10,7 @@ export interface FieldMatch {
 }
 
 const TOKENS: Record<ProfileField, string[]> = {
-  fullName: ["nome completo", "full name", "your name", "nome", "name"],
+  fullName: ["nome completo", "full name", "your name"],
   cpf: ["cpf", "documento cpf", "taxpayer id brazil"],
   phone: ["telefone", "celular", "whatsapp", "phone", "mobile", "tel"],
   email: ["e-mail", "email", "correio eletronico"],
