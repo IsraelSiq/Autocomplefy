@@ -1,9 +1,8 @@
-import { PROFILE_FIELDS, PROFILE_FIELD_LABELS, createEmptyProfile, type ProfileField, type UserProfile } from "./profile";
+import { PROFILE_FIELDS, PROFILE_FIELD_LABELS, createEmptyProfile } from "./profile";
 import { profileVault } from "./storage";
 import "./styles.css";
 
-const root = document.querySelector<HTMLElement>("#app");
-if (!root) throw new Error("Popup root element was not found.");
+function getRoot(): HTMLElement {\n  const root = document.querySelector<HTMLElement>("#app");\n  if (!root) throw new Error("Popup root element was not found.");\n  return root;\n}
 
 let profile = createEmptyProfile();
 let configured = false;
@@ -16,7 +15,7 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, className?: stri
 }
 
 function renderShell(): { panel: HTMLElement; status: HTMLElement } {
-  root.replaceChildren();
+  getRoot().replaceChildren();
   const shell = element("main", "shell");
   const header = element("header", "header");
   const brand = element("div", "brand");
