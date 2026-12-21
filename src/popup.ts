@@ -37,7 +37,7 @@ function renderShell(): { panel: HTMLElement; status: HTMLElement } {
   status.setAttribute("role", "status");
   const panel = element("section", "panel");
   shell.append(header, status, panel);
-  root.append(shell);
+  getRoot().append(shell);
   return { panel, status };
 }
 
@@ -190,6 +190,7 @@ async function start(): Promise<void> {
     configured = await profileVault.isConfigured();
     renderPasswordScreen();
   } catch {
+    const { status } = renderShell();
     showMessage(status, "Não foi possível acessar o armazenamento local.", "error");
   }
 }
