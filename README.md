@@ -1,18 +1,20 @@
 # Autocomplefy
 
-**Autocomplefy** is a privacy-first browser extension that helps people complete web forms using profile information they choose to store locally.
+**Autocomplefy** is a privacy-first Chrome and Microsoft Edge extension that fills web forms using profile information the user chooses to keep locally.
 
-Activate it on a page, let it inspect the form, review the proposed values, and submit the form yourself. Autocomplefy never submits forms on your behalf.
+The user activates filling manually from the extension popup, reviews the result on the page, and submits the form themselves. Autocomplefy never submits forms.
 
-## Core principles
+## Safety and privacy principles
 
-- **Local-first:** personal profile data stays in the browser.
+- **Local-first:** the profile is encrypted before it is written to `chrome.storage.local`.
 - **No external services:** no telemetry, remote AI, or transmission of profile data.
-- **Conservative matching:** when a field is ambiguous, leave it empty.
-- **Respect existing input:** never overwrite a field that already contains a value.
-- **Human in control:** the user reviews and submits every form.
+- **Conservative matching:** ambiguous fields are ignored.
+- **Third-party protection:** fields that appear to request a parent, guardian, emergency contact, dependent, representative, or another person's details are excluded.
+- **Respect existing input:** controls with existing values are never overwritten.
+- **Human in control:** the extension only fills fields after an explicit click. It never clicks submit, register, continue, or other page actions.
+- **No plaintext persistence:** the passphrase is held only in popup memory while it is open; profile values are stored encrypted.
 
-## Planned profile fields
+## Profile fields
 
 - Full name
 - CPF
@@ -26,22 +28,21 @@ Activate it on a page, let it inspect the form, review the proposed values, and 
 - LinkedIn
 - GitHub
 
-The extension must avoid fields that may refer to another person, such as "parent/guardian name", unless the user explicitly configures that field in a future version.
+## Current implementation
 
-## Technology
+- Encrypted profile vault using AES-256-GCM and PBKDF2-SHA-256.
+- Popup interface to create a vault, unlock it, edit the profile, save changes, and lock it.
+- Manual current-page activation using Chrome's `activeTab` and `scripting` permissions.
+- Initial semantic matching based on labels, ARIA labels, placeholders, field names/IDs, autocomplete hints, and input types.
+- Safe filling for text inputs, textareas, and select options that already exist.
+- Input and change events are dispatched for compatibility with common frontend frameworks.
+- Automated tests for profile handling, encryption, storage, conservative matching, and safe filling.
 
-- TypeScript
-- Vite
-- Chrome Extension Manifest V3
-- Chrome Storage API
-- Web Crypto API
-- Vitest
+## Current limitations
 
-Target browsers: Chrome and Microsoft Edge (Chromium).
+This is still an early development build, not a release candidate. The matching engine intentionally favors leaving a field empty over guessing. Support for segmented phone inputs, dynamic controls that appear after activation, complex multi-step forms, and broader real-world form compatibility still needs dedicated implementation and testing.
 
-## Project status
-
-🚧 **Early development.** The encrypted profile model and local vault are implemented as the first milestone. Form detection, conservative field matching, and the user interface are still in progress. The extension is not ready for everyday use yet.
+The extension does not currently include an installer. Once the build and browser testing are complete, the `dist/` directory will be loaded through the browser's developer-mode extension page.
 
 ## Development
 
@@ -49,14 +50,13 @@ Requirements: Node.js 20+ and npm.
 
 ```bash
 npm install
-npm run dev
 npm test
 npm run build
 ```
 
 ## Security
 
-Autocomplefy handles sensitive personal information. Security and correctness take priority over filling every field. The project will not store real user profile data in the repository, test fixtures, logs, or issue reports.
+Never commit real personal data, screenshots containing personal data, passwords, or decrypted profile exports. Test fixtures must use synthetic values only.
 
 See [SECURITY.md](SECURITY.md) for vulnerability reporting guidance.
 
