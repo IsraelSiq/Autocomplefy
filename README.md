@@ -41,7 +41,7 @@ Target browsers: Chrome and Microsoft Edge (Chromium).
 
 ## Project status
 
-🚧 **Early development.** The repository is being initialized. The first milestone is a safe, testable form-detection and field-matching foundation before implementing broad site compatibility.
+🚧 **Early development.** The encrypted profile model and local vault are implemented as the first milestone. Form detection, conservative field matching, and the user interface are still in progress. The extension is not ready for everyday use yet.
 
 ## Development
 
