@@ -69,7 +69,7 @@ function renderPasswordScreen(): void {
   confirm.type = "password";
   confirm.autocomplete = "new-password";
   confirm.minLength = 12;
-  confirm.required = true;
+  confirm.required = !configured;
   confirmLabel.append(confirm);
   if (configured) confirmLabel.hidden = true;
   const submit = element("button", "primary");
@@ -120,7 +120,10 @@ function renderProfileScreen(): void {
     input.autocomplete = "off";
     input.value = profile[field];
     input.maxLength = field === "address" ? 240 : 160;
-    input.addEventListener("input", () => { profile[field] = input.value; });
+    input.addEventListener("input", () => {
+      profile[field] = input.value;
+      if (fillAction) fillAction.disabled = !hasProfileData(profile);
+    });
     label.append(input);
     grid.append(label);
   }
@@ -133,6 +136,7 @@ function renderProfileScreen(): void {
   form.append(grid, save, note);
   const fill = element("button", "primary");
   fill.type = "button";
+  fillAction = fill;
   fill.textContent = "Preencher página atual";
   fill.disabled = !hasProfileData(profile);
   fill.addEventListener("click", async () => {
