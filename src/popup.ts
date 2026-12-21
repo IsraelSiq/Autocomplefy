@@ -110,6 +110,7 @@ function renderProfileScreen(): void {
   copy.textContent = "Preencha apenas os dados que deseja reutilizar. Tudo fica criptografado neste navegador.";
   const form = element("form", "form profile-form");
   const grid = element("div", "field-grid");
+  let fillAction: HTMLButtonElement | null = null;
 
   for (const field of PROFILE_FIELDS) {
     const label = element("label", "field");
