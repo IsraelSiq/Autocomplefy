@@ -38,7 +38,7 @@ describe("conservative field matching", () => {
     expect((document.querySelector('input[name="name"]') as HTMLInputElement).value).toBe("Pessoa Teste");
     expect((document.querySelector('input[name="email"]') as HTMLInputElement).value).toBe("already@filled.invalid");
     expect(summary.filled).toEqual(["fullName"]);
-    expect(summary.skipped).toEqual([]);
+    expect(summary.skipped).toEqual(["email"]);
   });
 
   it("supports native select options without inventing an option", () => {
