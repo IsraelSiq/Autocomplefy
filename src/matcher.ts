@@ -526,6 +526,7 @@ export function detectProfileFields(profile: UserProfile, scope: ParentNode = do
   let areaCodeMatch: FieldMatch | null = null;
   let areaCodeControlIndex = -1;
   let hasPhoneLocal = false;
+  let hasFullPhone = false;
 
   for (let index = 0; index < controls.length; index += 1) {
     const control = controls[index];
@@ -533,7 +534,7 @@ export function detectProfileFields(profile: UserProfile, scope: ParentNode = do
     if (isExcluded(control, text)) continue;
     if (control instanceof HTMLInputElement && control.type === "search") continue;
 
-    if (hasPhoneData && !areaCodeMatch && !used.has("phone")) {
+    if (hasPhoneData && !areaCodeMatch && !hasFullPhone) {
       const areaCode = detectAreaCode(control, text);
       if (areaCode) {
         areaCodeMatch = {
@@ -572,6 +573,7 @@ export function detectProfileFields(profile: UserProfile, scope: ParentNode = do
         matches.push(match);
         used.add("phone");
         if (isLocal) hasPhoneLocal = true;
+        else hasFullPhone = true;
       } else {
         matches.push({ element: control, field: best.field, confidence: best.score, evidence: best.evidence });
         used.add(best.field);
