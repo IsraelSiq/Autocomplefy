@@ -72,6 +72,25 @@ describe("conservative field matching", () => {
     expect(detectProfileFields(profile)).toHaveLength(0);
   });
 
+  it("does not leak an earlier third-party heading into a subsequent named fieldset", () => {
+    document.body.innerHTML = `
+      <form>
+        <h3>Contato de emergência</h3>
+        <fieldset>
+          <label>Telefone <input name="emergency_phone"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Seus dados</legend>
+          <label>Telefone <input name="personal_phone"></label>
+        </fieldset>
+      </form>
+    `;
+    const profile = { ...createEmptyProfile(), phone: "(11) 90000-0000" };
+    const matches = detectProfileFields(profile);
+    expect(matches).toHaveLength(1);
+    expect(matches[0].element.getAttribute("name")).toBe("personal_phone");
+  });
+
   it("ignores hidden, disabled, and non-text controls", () => {
     document.body.innerHTML = `
       <label>Nome completo <input name="visible_name" style="display:none"></label>

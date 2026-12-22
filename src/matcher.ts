@@ -256,16 +256,31 @@ function sectionContextText(element: HTMLElement): string {
 
     if (parent.tagName === "FIELDSET") {
       const legend = parent.querySelector(":scope > legend");
-      if (legend?.textContent) parts.push(legend.textContent);
+      if (legend?.textContent?.trim()) {
+        parts.push(legend.textContent);
+        foundHeading = true;
+      }
       const aria = parent.getAttribute("aria-label") ?? "";
       const labelledBy = getElementTextByIds(parent.getAttribute("aria-labelledby"));
-      if (aria) parts.push(aria);
-      if (labelledBy) parts.push(labelledBy);
+      if (aria.trim()) {
+        parts.push(aria);
+        foundHeading = true;
+      }
+      if (labelledBy.trim()) {
+        parts.push(labelledBy);
+        foundHeading = true;
+      }
     } else if (parent.matches("section, article, [role='group'], [role='region']")) {
       const aria = parent.getAttribute("aria-label") ?? "";
       const labelledBy = getElementTextByIds(parent.getAttribute("aria-labelledby"));
-      if (aria) parts.push(aria);
-      if (labelledBy) parts.push(labelledBy);
+      if (aria.trim()) {
+        parts.push(aria);
+        foundHeading = true;
+      }
+      if (labelledBy.trim()) {
+        parts.push(labelledBy);
+        foundHeading = true;
+      }
       if (!foundHeading) {
         const heading = directHeadingText(parent);
         if (heading.trim()) {
