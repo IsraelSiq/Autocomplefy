@@ -61,10 +61,8 @@ function showMessage(target: HTMLElement, message: string, kind: "error" | "succ
 
 function describeReportField(report: FilledFieldReport | SkippedFieldReport): string {
   const fieldLabel = PROFILE_FIELD_LABELS[report.field];
-  const identifier = report.identifier?.trim() || fieldLabel;
-  const partLabel = report.phonePart === "areaCode" ? "DDD" : report.phonePart === "localNumber" ? "número" : "";
-  const phonePart = partLabel && identifier.toLowerCase() !== partLabel.toLowerCase() ? ` — ${partLabel}` : "";
-  return identifier === fieldLabel ? `${fieldLabel}${phonePart}` : `${identifier} (${fieldLabel})${phonePart}`;
+  const phonePart = report.phonePart === "areaCode" ? " — DDD" : report.phonePart === "localNumber" ? " — número" : "";
+  return `${fieldLabel}${phonePart}`;
 }
 
 function appendReportList(
