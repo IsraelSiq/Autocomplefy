@@ -253,6 +253,20 @@ describe("realistic form scenarios", () => {
       { field: "phone", identifier: "Telefone", phonePart: "localNumber" },
       { field: "phone", identifier: "DDD", phonePart: "areaCode" }
     ]);
+
+    document.body.innerHTML = `
+      <form id="without-ddd-label">
+        <label>DDD <input name="ddd" maxlength="2"></label>
+        <label>Telefone sem DDD <input name="telefone"></label>
+      </form>
+    `;
+    const withoutDddSummary = fillMatchedFields(detectProfileFields(profile), profile);
+    expect((document.querySelector('input[name="ddd"]') as HTMLInputElement).value).toBe("21");
+    expect((document.querySelector('input[name="telefone"]') as HTMLInputElement).value).toBe("33445566");
+    expect(withoutDddSummary.filled).toEqual([
+      { field: "phone", identifier: "DDD", phonePart: "areaCode" },
+      { field: "phone", identifier: "Telefone sem DDD", phonePart: "localNumber" }
+    ]);
   });
 
   it("matches Brazilian UF and city selects across sigla and full name without inventing missing options", () => {

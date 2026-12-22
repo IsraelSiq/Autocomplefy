@@ -128,7 +128,8 @@ const THIRD_PARTY = [
 ];
 
 const AREA_CODE_TOKENS = ["ddd", "codigo de area", "cod area", "area code"];
-const FULL_PHONE_WITH_DDD_PHRASES = ["com ddd", "ddd numero", "ddd e numero", "ddd telefone", "with area code"];
+const FULL_PHONE_WITH_DDD_PHRASES = ["com ddd", "ddd numero", "ddd e numero", "with area code"];
+const LOCAL_PHONE_WITHOUT_DDD_PHRASES = ["sem ddd", "without area code"];
 const GENERIC_NUMBER_TOKENS = ["numero", "number", "numero do telefone", "phone number", "local number"];
 const NON_PHONE_NUMBER_TOKENS = [
   "endereco",
@@ -385,7 +386,10 @@ function detectAreaCode(element: FormControl, text: string): { score: number; ev
     return { score: 0.85, evidence: ["autocomplete", "phone-area-code"] };
   }
 
-  if (FULL_PHONE_WITH_DDD_PHRASES.some((phrase) => normalized.includes(phrase))) {
+  if (
+    FULL_PHONE_WITH_DDD_PHRASES.some((phrase) => normalized.includes(phrase)) ||
+    LOCAL_PHONE_WITHOUT_DDD_PHRASES.some((phrase) => normalized.includes(phrase))
+  ) {
     return null;
   }
 
@@ -414,6 +418,9 @@ function detectAreaCode(element: FormControl, text: string): { score: number; ev
 
 function isFullPhoneWithDddText(text: string): boolean {
   const normalized = normalizeText(text);
+  if (LOCAL_PHONE_WITHOUT_DDD_PHRASES.some((phrase) => normalized.includes(phrase))) {
+    return false;
+  }
   return FULL_PHONE_WITH_DDD_PHRASES.some((phrase) => normalized.includes(phrase));
 }
 
