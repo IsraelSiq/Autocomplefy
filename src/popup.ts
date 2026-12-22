@@ -191,6 +191,7 @@ function renderProfileScreen(): void {
   const form = element("form", "form profile-form");
   const grid = element("div", "field-grid");
   let fillAction: HTMLButtonElement | null = null;
+  let vaultMutationInProgress = false;
 
   for (const field of PROFILE_FIELDS) {
     const label = element("label", "field");
@@ -270,12 +271,15 @@ function renderProfileScreen(): void {
   clear.type = "button";
   clear.textContent = "Apagar cofre";
   clear.addEventListener("click", async () => {
+    if (vaultMutationInProgress) return;
     const confirmed = window.confirm(
       "Apagar permanentemente o cofre criptografado deste navegador? Esta ação não pode ser desfeita."
     );
     if (!confirmed) return;
 
+    vaultMutationInProgress = true;
     clear.disabled = true;
+    save.disabled = true;
     showMessage(status, "Apagando cofre local...");
     try {
       await profileVault.clear();
@@ -284,7 +288,9 @@ function renderProfileScreen(): void {
       unlockedPassphrase = "";
       renderPasswordScreen();
     } catch {
+      vaultMutationInProgress = false;
       clear.disabled = false;
+      save.disabled = false;
       showMessage(status, "Não foi possível apagar o cofre local.", "error");
     }
   });
@@ -294,7 +300,11 @@ function renderProfileScreen(): void {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (vaultMutationInProgress) return;
+
+    vaultMutationInProgress = true;
     save.disabled = true;
+    clear.disabled = true;
     showMessage(status, "Salvando com criptografia...");
     try {
       if (!unlockedPassphrase) throw new Error("Cofre bloqueado. Desbloqueie novamente para salvar.");
@@ -303,7 +313,9 @@ function renderProfileScreen(): void {
     } catch (error) {
       showMessage(status, error instanceof Error ? error.message : "Falha ao salvar o perfil.", "error");
     } finally {
+      vaultMutationInProgress = false;
       save.disabled = false;
+      clear.disabled = false;
     }
   });
   panel.append(heading, copy, form, fill, results, actions);
