@@ -414,6 +414,11 @@ function detectAreaCode(element: FormControl, text: string): { score: number; ev
   return { score, evidence };
 }
 
+function isFullPhoneWithDddText(text: string): boolean {
+  const normalized = normalizeText(text);
+  return FULL_PHONE_WITH_DDD_PHRASES.some((phrase) => normalized.includes(phrase));
+}
+
 function isLocalPhoneAutocomplete(element: FormControl): boolean {
   const autocomplete = (element.getAttribute("autocomplete") ?? "").toLowerCase().trim().split(/\s+/);
   return autocomplete.includes("tel-local");
@@ -553,7 +558,10 @@ export function detectProfileFields(profile: UserProfile, scope: ParentNode = do
     const second = ranked[1];
     if (best && best.score >= 0.72 && (!second || best.score - second.score >= 0.18)) {
       if (best.field === "phone") {
-        const isLocal = Boolean(areaCodeMatch && sharePhoneGroup(areaCodeMatch.element, control)) || isLocalPhoneAutocomplete(control);
+        const requestsFullPhone = isFullPhoneWithDddText(text) && !isLocalPhoneAutocomplete(control);
+        const isLocal = !requestsFullPhone && (
+          Boolean(areaCodeMatch && sharePhoneGroup(areaCodeMatch.element, control)) || isLocalPhoneAutocomplete(control)
+        );
         const match: FieldMatch = {
           element: control,
           field: "phone",

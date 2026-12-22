@@ -225,6 +225,20 @@ describe("realistic form scenarios", () => {
     const singleSummary = fillMatchedFields(detectProfileFields(profile), profile);
     expect((document.querySelector('input[name="telefone"]') as HTMLInputElement).value).toBe("+55 21 3344-5566");
     expect(singleSummary.filled).toEqual([{ field: "phone", identifier: "Telefone (com DDD)" }]);
+
+    document.body.innerHTML = `
+      <form id="ddd-and-full-phone">
+        <label>DDD <input name="ddd" maxlength="2"></label>
+        <label>Telefone (com DDD) <input name="tel_completo"></label>
+      </form>
+    `;
+    const fullWithDddSummary = fillMatchedFields(detectProfileFields(profile), profile);
+    expect((document.querySelector('input[name="ddd"]') as HTMLInputElement).value).toBe("21");
+    expect((document.querySelector('input[name="tel_completo"]') as HTMLInputElement).value).toBe("+55 21 3344-5566");
+    expect(fullWithDddSummary.filled).toEqual([
+      { field: "phone", identifier: "DDD", phonePart: "areaCode" },
+      { field: "phone", identifier: "Telefone (com DDD)" }
+    ]);
   });
 
   it("matches Brazilian UF and city selects across sigla and full name without inventing missing options", () => {
