@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,9 +7,8 @@ const projectRoot = fileURLToPath(new URL("..", import.meta.url));
 const distDir = join(projectRoot, "dist");
 const outputPath = join(projectRoot, "autocomplefy-extension.zip");
 
-const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
-execFileSync(npmCommand, ["run", "build"], { cwd: projectRoot, stdio: "inherit" });
-execFileSync(npmCommand, ["run", "verify:build"], { cwd: projectRoot, stdio: "inherit" });
+execSync("npm run build", { cwd: projectRoot, stdio: "inherit" });
+execSync("npm run verify:build", { cwd: projectRoot, stdio: "inherit" });
 
 const crcTable = new Uint32Array(256);
 for (let index = 0; index < 256; index += 1) {
