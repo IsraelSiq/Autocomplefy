@@ -91,6 +91,20 @@ describe("conservative field matching", () => {
     expect(matches[0].element.getAttribute("name")).toBe("personal_phone");
   });
 
+  it("excludes fields in a neutrally named fieldset nested inside a third-party section", () => {
+    document.body.innerHTML = `
+      <section>
+        <h3>Contato de emergência</h3>
+        <fieldset>
+          <legend>Telefone</legend>
+          <label>Telefone <input name="nested_emergency_phone"></label>
+        </fieldset>
+      </section>
+    `;
+    const profile = { ...createEmptyProfile(), phone: "(11) 90000-0000" };
+    expect(detectProfileFields(profile)).toHaveLength(0);
+  });
+
   it("ignores hidden, disabled, and non-text controls", () => {
     document.body.innerHTML = `
       <label>Nome completo <input name="visible_name" style="display:none"></label>

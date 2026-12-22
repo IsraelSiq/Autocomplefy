@@ -314,12 +314,10 @@ function sectionContextText(element: HTMLElement): string {
         parts.push(labelledBy);
         foundHeading = true;
       }
-      if (!foundHeading) {
-        const heading = directHeadingText(parent);
-        if (heading.trim()) {
-          parts.push(heading);
-          foundHeading = true;
-        }
+      const heading = directHeadingText(parent);
+      if (heading.trim()) {
+        parts.push(heading);
+        foundHeading = true;
       }
     }
 
