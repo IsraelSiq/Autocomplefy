@@ -130,6 +130,26 @@ const THIRD_PARTY = [
 const AREA_CODE_TOKENS = ["ddd", "codigo de area", "cod area", "area code"];
 const FULL_PHONE_WITH_DDD_PHRASES = ["com ddd", "ddd numero", "ddd e numero", "ddd telefone", "with area code"];
 const GENERIC_NUMBER_TOKENS = ["numero", "number", "numero do telefone", "phone number", "local number"];
+const NON_PHONE_NUMBER_TOKENS = [
+  "endereco",
+  "imovel",
+  "casa",
+  "residencia",
+  "logradouro",
+  "rua",
+  "address",
+  "street",
+  "house",
+  "apt",
+  "apartamento",
+  "complemento",
+  "bloco",
+  "lote",
+  "documento",
+  "rg",
+  "cartao",
+  "card"
+];
 const UNSUPPORTED_PHONE_AUTOCOMPLETE = ["tel-country-code", "tel-extension", "tel-local-prefix", "tel-local-suffix"];
 const UNSUPPORTED_PHONE_SUBPART_TOKENS = [
   "ramal",
@@ -419,10 +439,28 @@ function sharePhoneGroup(areaCodeElement: FormControl, candidate: FormControl): 
   return true;
 }
 
-function isGenericPhoneNumberCandidate(text: string): boolean {
+function isGenericPhoneNumberCandidate(element: FormControl, text: string): boolean {
+  if (element instanceof HTMLSelectElement) return false;
+  if (isUnsupportedPhoneSubpart(element, text)) return false;
   const normalized = normalizeText(text);
   if (!normalized) return false;
+  if (NON_PHONE_NUMBER_TOKENS.some((token) => hasTokenBoundary(normalized, token))) return false;
   return GENERIC_NUMBER_TOKENS.some((token) => hasTokenBoundary(normalized, token));
+}
+
+function hasExplicitPhoneLaterInGroup(
+  controls: FormControl[],
+  startIndex: number,
+  areaCodeElement: FormControl
+): boolean {
+  for (let i = startIndex; i < controls.length; i += 1) {
+    const candidate = controls[i];
+    if (!sharePhoneGroup(areaCodeElement, candidate)) continue;
+    const text = fieldText(candidate);
+    if (isExcluded(candidate, text)) continue;
+    if (scoreField(candidate, "phone", text).score >= 0.72) return true;
+  }
+  return false;
 }
 
 function scoreField(element: FormControl, field: ProfileField, text: string): { score: number; evidence: string[] } {
@@ -540,7 +578,8 @@ export function detectProfileFields(profile: UserProfile, scope: ParentNode = do
       !used.has("phone") &&
       index === areaCodeControlIndex + 1 &&
       sharePhoneGroup(areaCodeMatch.element, control) &&
-      isGenericPhoneNumberCandidate(text)
+      isGenericPhoneNumberCandidate(control, text) &&
+      !hasExplicitPhoneLaterInGroup(controls, index + 1, areaCodeMatch.element)
     ) {
       matches.push({
         element: control,

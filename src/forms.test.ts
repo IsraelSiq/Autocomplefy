@@ -179,6 +179,27 @@ describe("realistic form scenarios", () => {
     ]);
   });
 
+  it("does not fill a property number immediately after DDD when an explicit phone field follows", () => {
+    document.body.innerHTML = `
+      <form>
+        <label>DDD <input name="ddd" maxlength="2"></label>
+        <label>Número <input name="num"></label>
+        <label>Telefone <input name="telefone"></label>
+      </form>
+    `;
+
+    const profile = syntheticProfile({ phone: "(11) 98765-4321" });
+    const summary = fillMatchedFields(detectProfileFields(profile), profile);
+
+    expect((document.querySelector('input[name="ddd"]') as HTMLInputElement).value).toBe("11");
+    expect((document.querySelector('input[name="num"]') as HTMLInputElement).value).toBe("");
+    expect((document.querySelector('input[name="telefone"]') as HTMLInputElement).value).toBe("987654321");
+    expect(summary.filled).toEqual([
+      { field: "phone", identifier: "DDD", phonePart: "areaCode" },
+      { field: "phone", identifier: "Telefone", phonePart: "localNumber" }
+    ]);
+  });
+
   it("handles split phone fields via autocomplete tel-area-code and tel-local and preserves single 'Telefone (com DDD)' inputs", () => {
     document.body.innerHTML = `
       <form id="split-ac">
