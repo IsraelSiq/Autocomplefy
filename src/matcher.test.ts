@@ -102,6 +102,19 @@ describe("conservative field matching", () => {
     expect(detectProfileFields(profile)).toHaveLength(0);
   });
 
+  it("ignores unsupported phone subparts such as extension, country code, prefix, and suffix", () => {
+    document.body.innerHTML = `
+      <form>
+        <label>Tel. ramal <input autocomplete="tel-extension" name="tel_ramal"></label>
+        <label>DDI <input autocomplete="tel-country-code" name="tel_ddi"></label>
+        <label>Prefixo <input autocomplete="tel-local-prefix" name="tel_prefix"></label>
+        <label>Sufixo <input autocomplete="tel-local-suffix" name="tel_suffix"></label>
+      </form>
+    `;
+    const profile = { ...createEmptyProfile(), phone: "+55 (11) 98765-4321" };
+    expect(detectProfileFields(profile)).toHaveLength(0);
+  });
+
   it("fills only empty controls, returns detailed reports without values, and never submits the form", () => {
     document.body.innerHTML = `
       <form><label>Nome completo <input name="name"></label>

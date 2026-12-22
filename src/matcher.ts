@@ -130,6 +130,19 @@ const THIRD_PARTY = [
 const AREA_CODE_TOKENS = ["ddd", "codigo de area", "cod area", "area code"];
 const FULL_PHONE_WITH_DDD_PHRASES = ["com ddd", "ddd numero", "ddd e numero", "ddd telefone", "with area code"];
 const GENERIC_NUMBER_TOKENS = ["numero", "number", "numero do telefone", "phone number", "local number"];
+const UNSUPPORTED_PHONE_AUTOCOMPLETE = ["tel-country-code", "tel-extension", "tel-local-prefix", "tel-local-suffix"];
+const UNSUPPORTED_PHONE_SUBPART_TOKENS = [
+  "ramal",
+  "extension",
+  "ext",
+  "ddi",
+  "codigo do pais",
+  "country code",
+  "prefixo",
+  "prefix",
+  "sufixo",
+  "suffix"
+];
 
 export function normalizeText(value: string): string {
   return value
@@ -383,7 +396,16 @@ function detectAreaCode(element: FormControl, text: string): { score: number; ev
 
 function isLocalPhoneAutocomplete(element: FormControl): boolean {
   const autocomplete = (element.getAttribute("autocomplete") ?? "").toLowerCase().trim().split(/\s+/);
-  return autocomplete.includes("tel-local") || autocomplete.includes("tel-local-prefix") || autocomplete.includes("tel-local-suffix");
+  return autocomplete.includes("tel-local");
+}
+
+function isUnsupportedPhoneSubpart(element: FormControl, text: string): boolean {
+  const autocomplete = (element.getAttribute("autocomplete") ?? "").toLowerCase().trim().split(/\s+/);
+  if (UNSUPPORTED_PHONE_AUTOCOMPLETE.some((token) => autocomplete.includes(token))) {
+    return true;
+  }
+  const normalized = normalizeText(text);
+  return UNSUPPORTED_PHONE_SUBPART_TOKENS.some((token) => hasTokenBoundary(normalized, token));
 }
 
 function sharePhoneGroup(areaCodeElement: FormControl, candidate: FormControl): boolean {
@@ -404,6 +426,9 @@ function isGenericPhoneNumberCandidate(text: string): boolean {
 }
 
 function scoreField(element: FormControl, field: ProfileField, text: string): { score: number; evidence: string[] } {
+  if (field === "phone" && isUnsupportedPhoneSubpart(element, text)) {
+    return { score: 0, evidence: [] };
+  }
   const normalized = normalizeText(text);
   const autocompleteTokens = (element.getAttribute("autocomplete") ?? "").toLowerCase().trim().split(/\s+/);
   const evidence: string[] = [];
