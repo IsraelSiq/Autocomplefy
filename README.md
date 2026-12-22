@@ -40,7 +40,7 @@ The user activates filling manually from the extension popup, reviews the result
 
 ## Current limitations
 
-The matching engine intentionally favors leaving a field empty over guessing. Each activation scans the current document once; it does not watch for controls added later or advance multi-step forms. It does not split profile values across controls such as segmented phone inputs.
+This is still an early development build, not a release candidate. The matching engine intentionally favors leaving a field empty over guessing. Each activation scans the current document once; it does not watch for controls added later or advance multi-step forms. It does not split profile values across controls such as segmented phone inputs.
 
 ## Development
 
@@ -55,7 +55,7 @@ npm run verify:build
 
 `npm run verify:build` checks `dist/` for the required files, validates the manifest version, popup entry, and required permissions, and checks the content script for top-level imports. CI uploads `dist/` as the `autocomplefy-extension` artifact.
 
-There is no installer in this repository. To try the build, enable Developer mode on the browser's extensions page (`chrome://extensions` or `edge://extensions`), choose **Load unpacked**, and select `dist/` or the extracted artifact directory containing `manifest.json`.
+There is no installer in this repository. To try the build, enable Developer mode at `chrome://extensions`, choose **Load unpacked**, and select `dist/` or the extracted artifact directory containing `manifest.json`.
 
 ## Security
 
