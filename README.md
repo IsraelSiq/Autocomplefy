@@ -31,7 +31,7 @@ The user activates filling manually from the extension popup, reviews the result
 ## Current implementation
 
 - Encrypted profile vault using AES-256-GCM and PBKDF2-SHA-256.
-- Popup interface to create a vault, unlock it, edit the profile, save changes, and lock it.
+- Popup interface to create a vault, unlock it, edit the profile, save changes, lock it, review filled/skipped field feedback, and clear the vault after confirmation.
 - Manual current-page activation using Chrome's `activeTab` and `scripting` permissions.
 - Initial semantic matching based on labels, ARIA labels, placeholders, field names/IDs, autocomplete hints, and input types.
 - Fills supported inputs (`text`, `email`, `tel`, and `url`), textareas, and select controls with an existing matching option.
@@ -51,11 +51,26 @@ npm install
 npm test
 npm run build
 npm run verify:build
+npm run package
 ```
 
-`npm run verify:build` checks `dist/` for the required files, validates the manifest version, popup entry, and required permissions, and checks the content script for top-level imports. CI uploads `dist/` as the `autocomplefy-extension` artifact.
+`npm run verify:build` checks `dist/` for the required files, validates the manifest version, popup entry, required permissions, and MV3 icons, and checks the content script for top-level imports. `npm run package` builds the extension and writes `autocomplefy-extension.zip`; the zip is only a transport package, not a signed installer. CI also uploads `dist/` as the `autocomplefy-extension` artifact.
 
-There is no installer in this repository. To try the build, enable Developer mode at `chrome://extensions`, choose **Load unpacked**, and select `dist/` or the extracted artifact directory containing `manifest.json`.
+### Install in Chrome
+
+1. Run `npm install`.
+2. Run `npm run package` (or download and extract the CI artifact).
+3. Extract `autocomplefy-extension.zip`.
+4. Open `chrome://extensions` and enable **Developer mode**.
+5. Choose **Load unpacked** and select the extracted directory containing `manifest.json` (or this repository's `dist/` directory after a local build).
+
+There is intentionally no `.exe` or `.crx` installer here: Chrome blocks unsigned install packages, while an unpacked development directory can be inspected and loaded directly.
+
+## Encryption and threat model
+
+At rest, the profile is encrypted with a key derived from the user's passphrase using PBKDF2-SHA-256 with 310,000 iterations and a fresh random salt. Encryption uses AES-GCM with a 256-bit key and a fresh random IV. There is no hardcoded key, no server-side key escrow, and no plaintext profile persistence; data is written only to `chrome.storage.local`.
+
+This protects the stored profile against casual inspection or copying of browser storage. It does not protect data while the popup is unlocked, nor against a compromised browser or operating system, malicious extensions with broad access, phishing pages, or someone observing the screen. See [SECURITY.md](SECURITY.md) for the complete threat model.
 
 ## Security
 
