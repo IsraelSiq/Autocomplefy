@@ -33,14 +33,16 @@ The user activates filling manually from the extension popup, reviews the result
 - Encrypted profile vault using AES-256-GCM and PBKDF2-SHA-256.
 - Popup interface to create a vault, unlock it, edit the profile, save changes, lock it, review filled/skipped field feedback, and clear the vault after confirmation.
 - Manual current-page activation using Chrome's `activeTab` and `scripting` permissions.
-- Initial semantic matching based on labels, ARIA labels, placeholders, field names/IDs, autocomplete hints, and input types.
+- Semantic matching based on labels, ARIA labels, placeholders, field names/IDs, autocomplete hints, and input types. Section headings, fieldset legends, and group labels help identify and skip fields that ask for someone else's details.
 - Fills supported inputs (`text`, `email`, `tel`, and `url`), textareas, and select controls with an existing matching option.
+- For Brazilian states, matches existing select options by UF abbreviation or full state name, using the option's value or text.
+- Splits Brazilian phone numbers into the area code (DDD) and local number when matching separate controls for those parts.
 - Dispatches bubbling `input` and `change` events after filling.
 - Automated tests for profile handling, encryption, storage, conservative matching, and safe filling.
 
 ## Current limitations
 
-This is still an early development build, not a release candidate. The matching engine intentionally favors leaving a field empty over guessing. Each activation scans the current document once; it does not watch for controls added later or advance multi-step forms. It does not split profile values across controls such as segmented phone inputs.
+This is still an early development build, not a release candidate. The matching engine intentionally favors leaving a field empty over guessing. Each activation scans the current document once; it does not watch for controls added later or advance multi-step forms. Separate phone fields for country codes (DDI), extensions, local prefixes, and local suffixes are not supported.
 
 ## Development
 
